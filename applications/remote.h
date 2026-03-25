@@ -5,14 +5,14 @@ typedef struct
 {
     struct
     {
-        int16_t rockerlx; // ×óË®Æ½
-        int16_t rockerly; // ×óÊúÖ±
-        int16_t rockerrx; // ×óË®Æ½
-        int16_t rockerry; // ×óÊúÖ±
+        int16_t rockerlx; // ï¿½ï¿½Ë®Æ½
+        int16_t rockerly; // ï¿½ï¿½ï¿½ï¿½Ö±
+        int16_t rockerrx; // ï¿½ï¿½Ë®Æ½
+        int16_t rockerry; // ï¿½ï¿½ï¿½ï¿½Ö±
         int16_t dial;
 
-        uint8_t switchLeft;  // ×ó²à¿ª¹Ø
-        uint8_t switchRight; // ÓÒ²à¿ª¹Ø
+        uint8_t switchLeft;  // ï¿½ï¿½à¿ªï¿½ï¿½
+        uint8_t switchRight; // ï¿½Ò²à¿ªï¿½ï¿½
     } rc;
     struct
     {

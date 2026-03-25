@@ -170,8 +170,8 @@ standard names. */
 
 /* USER CODE BEGIN Defines */
 /* Section where parameter definitions can be added (for instance, to override default ones in FreeRTOS.h) */
-/* 运行时间和任务状态统计相关定义 */
-#define configGENERATE_RUN_TIME_STATS    1    /* 1: 使能任务运行时间统计功能，默认: 0 */
+/* 锟斤拷锟斤拷时锟斤拷锟斤拷锟斤拷锟阶刺筹拷锟斤拷锟截讹拷锟斤拷 */
+#define configGENERATE_RUN_TIME_STATS    1    /* 1: 使锟斤拷锟斤拷锟斤拷锟斤拷锟斤拷时锟斤拷统锟狡癸拷锟杰ｏ拷默锟斤拷: 0 */
 
 #if configGENERATE_RUN_TIME_STATS
 extern volatile unsigned long ulHighFrequencyTimerTicks;

@@ -73,7 +73,7 @@ typedef struct
     int16_t channel_2;
     int16_t channel_3;
     enum chassis_spinner_e mode;
-    uint8_t keyboard;
+    uint16_t keyboard;
     uint8_t switch_left;
 } can_send_encode_data_s;
 

@@ -30,6 +30,7 @@ void remoteReceive(const uint8_t *sbusBuf)
     remoteCtrl[temp].mouse.y = (sbusBuf[8] | sbusBuf[9] << 8);
     remoteCtrl[temp].mouse.press_l = sbusBuf[12];
     remoteCtrl[temp].mouse.press_r = sbusBuf[13];
+    
+    remoteCtrl[temp].key.v = sbusBuf[14] | (sbusBuf[15] << 8);
 
-    // temp = temp ? 0 : 1;
 }

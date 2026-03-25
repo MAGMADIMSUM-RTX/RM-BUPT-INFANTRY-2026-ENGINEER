@@ -14,8 +14,9 @@
 #define TASK_GAP 1                           // ������
 #define REMOTE_CTRL_TO_CHASSIS_SPEED_RATIO 4 // ң�����������ٶȱ���
 #define CHASSIS_Acceleration 15              // ���̼��ٶ�
-#define CHASSIS_MaxSpeed 8000                // ��������ٶ� //TODO �۲��Ƿ�Ϊ����ٶ�
-#define ECD_DEVIATION 0                      // YAW����ƫ��
+#define CHASSIS_MaxSpeed 8000
+#define CHASSIS_DefaultSpeed 500
+#define ECD_DEVIATION 0 // YAW����ƫ��
 
 // PID����
 #define M3508_SPEED_P 18.1
@@ -24,12 +25,15 @@
 #define M3508_SPEED_MAXINTERGRAL 10
 #define M3508_SPEED_MAXOutput 16384
 
-// ���̰���λ����
-#define KEY_W 0x80
-#define KEY_S 0x20
-#define KEY_A 0x40
-#define KEY_D 0x10
-#define KEY_SHIFT 0x01
+// 键盘按键位掩码（大疆 DR16 接收机标准）
+#define KEY_W 0x0001
+#define KEY_S 0x0002
+#define KEY_A 0x0004
+#define KEY_D 0x0008
+#define KEY_SHIFT 0x0010
+#define KEY_CTRL 0x0020
+#define KEY_Q 0x0040
+#define KEY_E 0x0080
 
 // ȫ�ֱ���
 PID_TypeDef Motor_VPID[4] = {0};
@@ -50,6 +54,8 @@ int16_t SPIN_SPEED;
 int16_t cordinate_x = 0, cordinate_y = 0;
 chassis_behaviour_e chassis_behaviour = CHASSIS_INFANTRY_FOLLOW_GIMBAL_YAW;
 TickType_t xLastWakeTime = 0;
+
+int16_t kb_speed = 500; // 默认键盘速度
 
 MessageResult Msg;
 
@@ -79,6 +85,13 @@ void chassis_task(void *argument)
     // CDC_Transmit_FS("Hdihsa", strlen("Hdihsa"));
     while (1)
     {
+        // 检测 CTRL 键下降沿（上一次未按下，当前按下）
+        if ((!(last_cboard_data.data.keyboard & KEY_CTRL)) &&
+            (cboard_data.data.keyboard & KEY_CTRL))
+        {
+            kb_speed = (kb_speed == 500) ? 200 : 500;
+        }
+
         xLastWakeTime = xTaskGetTickCount();
 
         // ���¿���ģʽ
@@ -111,7 +124,7 @@ void chassis_task(void *argument)
                     if (cboard_data.data.switch_left == 1)
                     {
                         control_x = ((int16_t)Msg.data[0]) << 6;
-                        control_y = ((int16_t)Msg.data[1]) << 6;
+                        // control_y = ((int16_t)Msg.data[1]) << 6;
                     }
                     else
                     {
@@ -121,14 +134,15 @@ void chassis_task(void *argument)
                 }
                 else
                 {
+
                     if (cboard_data.data.keyboard & KEY_D)
-                        control_x = 660;
+                        control_x += kb_speed;
                     if (cboard_data.data.keyboard & KEY_A)
-                        control_x = -660;
+                        control_x -= kb_speed;
                     if (cboard_data.data.keyboard & KEY_W)
-                        control_y = 660;
+                        control_y += kb_speed;
                     if (cboard_data.data.keyboard & KEY_S)
-                        control_y = -660;
+                        control_y -= kb_speed;
                 }
 
                 // ����Ŀ���ٶ�
@@ -217,29 +231,49 @@ void ChassisGetTargetSpeed(chassis_behaviour_e chassis_behaviour, int16_t cboard
         classicTargetSpeed[i] = 0;
     }
 
-    last_chassis_behaviour = chassis_behaviour;
+    // last_chassis_behaviour = chassis_behaviour;
 
-    // ������ͬ��Ϊģʽ
-    if (chassis_behaviour == CHASSIS_INFANTRY_FOLLOW_GIMBAL_YAW)
+    // // ������ͬ��Ϊģʽ
+    // if (chassis_behaviour == CHASSIS_INFANTRY_FOLLOW_GIMBAL_YAW)
+    // {
+    //     static int16_t spin_direction = 0;
+    //     // if (cboard_data.data.switch_left == 1)
+    //     //     spin_direction = ((int16_t)Msg.data[2]) << 6;
+    //     // else
+    //     {
+    //         SPIN_SPEED = (0-cboard_data.data.channel_1) * 5;
+    //     }
+
+    //     for (int i = 0; i < 4; i++)
+    //     {
+    //         classicTargetSpeed[i] = SPIN_SPEED;
+    //     }
+    // }
+    // else if (chassis_behaviour == CHASSIS_NO_MOVE)
+    // {
+    //     for (int i = 0; i < 4; i++)
+    //     {
+    //         classicTargetSpeed[i] = 0;
+    //     }
+    // }
+    
+    for (int i = 0; i < 4; i++)
     {
-        static int16_t spin_direction = 0;
-        // if (cboard_data.data.switch_left == 1)
-        //     spin_direction = ((int16_t)Msg.data[2]) << 6;
-        // else
-        {
-            SPIN_SPEED = (0-cboard_data.data.channel_1) * 5;
-        }
-
+        classicTargetSpeed[i] += cboard_data.data.channel_1 * 5;
+    }
+    // Q 键控制全负，E 键控制全正，与 WASD 叠加
+    if (cboard_data.data.keyboard & KEY_Q)
+    {
         for (int i = 0; i < 4; i++)
         {
-            classicTargetSpeed[i] = SPIN_SPEED;
+            classicTargetSpeed[i] += -kb_speed * 4;
         }
     }
-    else if (chassis_behaviour == CHASSIS_NO_MOVE)
+    if (cboard_data.data.keyboard & KEY_E)
     {
         for (int i = 0; i < 4; i++)
         {
-            classicTargetSpeed[i] = 0;
+            classicTargetSpeed[i] += kb_speed * 4;
         }
     }
 

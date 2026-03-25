@@ -180,10 +180,10 @@ void MX_FREERTOS_Init(void) {
   // detectHandle = osThreadNew(detect_task, NULL, &detect_attributes);
 
   /* creation of referee_usart */
-  // referee_usartHandle = osThreadNew(referee_usart_task, NULL, &referee_usart_attributes);
+  referee_usartHandle = osThreadNew(referee_usart_task, NULL, &referee_usart_attributes);
 
   /* creation of UI */
-//  UIHandle = osThreadNew(ui_task, NULL, &UI_attributes);
+  UIHandle = osThreadNew(ui_task, NULL, &UI_attributes);
 
   /* USER CODE BEGIN RTOS_THREADS */
   /* add threads, ... */

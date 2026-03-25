@@ -1,5 +1,6 @@
 //
 // Created by RM UI Designer
+// Dynamic Edition
 //
 
 #ifndef UI_H
@@ -10,21 +11,11 @@ extern "C" {
 
 #include "ui_interface.h"
 
-#include "ui_g_Ungroup_0.h"
-
-#define ui_init_g_Ungroup() \
-_ui_init_g_Ungroup_0()
-
-#define ui_update_g_Ungroup() \
-_ui_update_g_Ungroup_0()
-
-#define ui_remove_g_Ungroup() \
-_ui_remove_g_Ungroup_0()
-    
-
+#include "ui_1.h"
+#include "ui_2.h"
 
 #ifdef __cplusplus
 }
 #endif
 
-#endif //UI_H
+#endif // UI_H
